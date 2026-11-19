@@ -1,0 +1,20 @@
+{
+  "conservation": {
+    "relative_final_change": -1.5654144647214707e-14,
+    "max_relative_drift": 1.5654144647214707e-14,
+    "max_relative_balance_defect": 4.633974363652826e-16,
+    "max_scaled_residual": 6.554042935855427e-16
+  },
+  "absorption": {
+    "relative_final_change": -0.015920255033055497,
+    "max_relative_drift": 0.015920255033055497,
+    "max_relative_balance_defect": 5.9286060360503e-16,
+    "max_scaled_residual": 6.433756181339886e-16
+  },
+  "gain": {
+    "relative_final_change": 0.016530959989050853,
+    "max_relative_drift": 0.016530959989050853,
+    "max_relative_balance_defect": 6.688867455087092e-16,
+    "max_scaled_residual": 7.036950201311214e-16
+  }
+}

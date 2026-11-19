@@ -1,0 +1,167 @@
+{
+  "audit_skill": "experiment-audit",
+  "date": "2026-11-19",
+  "project": "一维光子晶体中的光辐射传播",
+  "verdict": "PASS",
+  "overall_verdict": "pass",
+  "integrity_status": "pass",
+  "acceptance_status": "provisional",
+  "review_independence": "same-family",
+  "executor_model": "gpt-6.2-sol",
+  "executor_reasoning": "high",
+  "executor_family": "openai",
+  "reviewer_model": "gpt-6.2-astra",
+  "reviewer_reasoning": "ultra",
+  "reviewer_family": "openai",
+  "model_identity_source": "validated native turn_context events",
+  "fallback_reason": "DeepSeek full data and assumption reviews returned empty text at the 16384-token completion limit.",
+  "deepseek_full_review_status": "REVIEW_UNAVAILABLE",
+  "initial_data_verdict": "WARN",
+  "assumption_review": {
+    "initial_verdict": "gaps",
+    "initial_findings": 7,
+    "final_verdict": "clean",
+    "semantic_undeclared": 0,
+    "stale_rows": 0,
+    "blockers": 0
+  },
+  "checks": {
+    "gt_provenance": {
+      "status": "pass",
+      "details": "Analytic continuum, semidiscrete and local nonlinear references are defined independently of the solver output."
+    },
+    "score_normalization": {
+      "status": "pass",
+      "details": "Relative L2 uses the reference field as its denominator. Physical diagnostics use prescribed initial weighted intensity and handle a zero denominator."
+    },
+    "result_existence": {
+      "status": "pass",
+      "details": "The full saved field, 12 convergence rows, diagnostics and figures agree with independent recomputation or deterministic replay."
+    },
+    "dead_code": {
+      "status": "pass",
+      "details": "Audited metrics are called through the main, verify or smoke CLI paths and have corresponding result files."
+    },
+    "scope": {
+      "status": "pass",
+      "details": "Three analytical benchmarks, three variable-epsilon cases, the main run and smoke are reported within their scope. Continuous-solution error of the nonlinear main case is unquantified."
+    },
+    "eval_type": {
+      "status": "pass",
+      "classification": "simulation_only"
+    }
+  },
+  "claims": [
+    {
+      "id": "benchmark_orders",
+      "impact": "supported",
+      "scope": "three analytical-reference refinement studies"
+    },
+    {
+      "id": "intensity_directions",
+      "impact": "supported",
+      "scope": "measured weighted total intensity and theoretical discrete balance"
+    },
+    {
+      "id": "main_case_broadening",
+      "impact": "supported",
+      "scope": "saved grid and parameters, RMS width 0.90690 to 4.68415"
+    },
+    {
+      "id": "main_case_continuum_error",
+      "impact": "unquantified"
+    }
+  ],
+  "deterministic_recompute": "results/audit_recompute.json",
+  "deterministic_cli_replay": {
+    "verdict": "pass",
+    "identical_reports": [
+      "summary.json",
+      "checks.json",
+      "convergence.csv",
+      "_smoke.json"
+    ],
+    "identical_field_arrays": [
+      "delta",
+      "epsilon",
+      "field",
+      "iterations",
+      "scaled_residual",
+      "t",
+      "total_intensity",
+      "z"
+    ],
+    "pixel_identical_plots": [
+      "intensity.png",
+      "profiles.png",
+      "total_intensity.png"
+    ],
+    "zero_initial_intensity_regression": {
+      "config": {
+        "length": 2400,
+        "space_intervals": 3,
+        "time_steps": 2,
+        "final_time": 0.01
+      },
+      "summary": {
+        "config": {
+          "length": 2400,
+          "final_time": 0.01,
+          "dispersion": 1,
+          "beta": 0.25,
+          "epsilon": 2.5,
+          "delta": 0.01,
+          "space_intervals": 3,
+          "time_steps": 2,
+          "rtol": 1e-11,
+          "atol": 1e-13,
+          "max_iterations": 100
+        },
+        "h": 800,
+        "tau": 0.005,
+        "shape": [
+          3,
+          4
+        ],
+        "max_boundary_amplitude": 0,
+        "initial_total_intensity": 0,
+        "final_total_intensity": 0,
+        "relative_total_intensity_change": null,
+        "max_relative_step_increase": null,
+        "max_relative_balance_defect": null,
+        "initial_peak_intensity": 0,
+        "final_peak_intensity": 0,
+        "max_scaled_residual": 2.9924473514917054e-180,
+        "min_iterations": 1,
+        "max_iterations": 1,
+        "mean_iterations": 1,
+        "retry_history": []
+      }
+    },
+    "complete_output_on_regression": true
+  },
+  "initial_input_sha256": {
+    "results/field.npz": "81185d5eaa8f02ad5cadd369f553111b8c3e682c9adecada3cce51692fa7dc73",
+    "results/summary.json": "5b8032a72a5b11654fd06b870500310dea13e2c573e4d260ad7a33c4e594fc7d",
+    "results/convergence.csv": "2f0cc423bce5008252587adf4166be9e1aea3cbc9cc427cb7717b301edd5b6df",
+    "results/checks.json": "93c98aaea642bfb04ae5a9b9743b280df9b9fdf8075331b8d914679a12f4f903",
+    "results/intensity.png": "643e29767f8617f31c512906c9f2053dadc80b840eabe843fed1914e9ee47e65",
+    "results/profiles.png": "e79c5a436166c55fa3992bed5ae42722cca5d25615cd1efe36666af6bc7a4c61",
+    "results/total_intensity.png": "b2f3cd7c985beaed79805be394fdcbe7b9ffa442bafa6ef7391f1b6d703c295a"
+  },
+  "audited_input_hashes": {
+    "solve.py": "sha256:c3138734bcdeee07ac614c99998e292664a7c44dad652618fdce7d8ab9e9261c",
+    "audit_data.py": "sha256:7f14a607b23e4f4cf902930f513b90a60e398a9d17fa47269cae33454e4d1df0",
+    "PROJECT_GOALS.md": "sha256:d19a56c4c3b47d62918108b9f082381bf0fa4517fa4ed4007ef52393f1daf8cd",
+    "PROGRESS.md": "sha256:8db0eea2cd20b62522c034b2cf8ad879a1ffd3c3a3f16bf4c68e94ed7fbce74b",
+    "题目2.md": "sha256:4726779e1aa971f8e4b233051bbe5536e2b1424139ab4fa484cff0676d47bccc",
+    "results/field.npz": "sha256:81185d5eaa8f02ad5cadd369f553111b8c3e682c9adecada3cce51692fa7dc73",
+    "results/summary.json": "sha256:5b8032a72a5b11654fd06b870500310dea13e2c573e4d260ad7a33c4e594fc7d",
+    "results/checks.json": "sha256:93c98aaea642bfb04ae5a9b9743b280df9b9fdf8075331b8d914679a12f4f903",
+    "results/convergence.csv": "sha256:2f0cc423bce5008252587adf4166be9e1aea3cbc9cc427cb7717b301edd5b6df",
+    "results/intensity.png": "sha256:643e29767f8617f31c512906c9f2053dadc80b840eabe843fed1914e9ee47e65",
+    "results/profiles.png": "sha256:e79c5a436166c55fa3992bed5ae42722cca5d25615cd1efe36666af6bc7a4c61",
+    "results/total_intensity.png": "sha256:b2f3cd7c985beaed79805be394fdcbe7b9ffa442bafa6ef7391f1b6d703c295a",
+    "results/audit_recompute.json": "sha256:f21e636070aa3894ba9e9d7cffab159e304b701a95fdd43a4b90c049628fcdeb"
+  }
+}

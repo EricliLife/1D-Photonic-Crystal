@@ -1,0 +1,11 @@
+/.local-archive/
+/.aris/
+__pycache__/
+*.py[cod]
+/.venv/
+/.pytest_cache/
+/results/_smoke.json
+/results/.staging-*/
+/results/aris_*.json
+.DS_Store
+Thumbs.db
