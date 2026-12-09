@@ -4,7 +4,14 @@
 
 题给主算例采用常介电系数，求解器也接受逐节点系数。三组解析基准的观测收敛阶均接近二阶。主算例中，脉冲展宽，加权总强度从 5.0000 降至 4.9713。
 
-![主算例光强时空图](results/intensity.png)
+![不同时刻的光强分布](results/profiles.png)
+
+## 黑白二维曲线
+
+- [空间剖面](results/profiles.png) 固定时间 $t=0,2.5,5,10$，横坐标为位置 $z$。
+- [定点光强](results/intensity.png) 固定位置 $z=20,22,24$，横坐标为时间 $t$。前两幅图的纵坐标均为 $|A(t,z)|^2$。
+- [加权总强度](results/total_intensity.png) 显示主算例的 $M(t)$，纵轴放大到总强度变化区间。
+- [补充对照](results/comparison.png) 运行 `python compare_delta.py` 生成。只改变 $\delta$，比较吸收、无吸收和增益。
 
 ## 课堂讲解
 
@@ -39,4 +46,4 @@ python -B -X utf8 audit_data.py
 
 - 题目、项目目标和数值推导见 [题目说明](题目2.md)、[项目目标](PROJECT_GOALS.md)与[进展及审核报告](PROGRESS.md)。
 - 数值结果包括[原始复场](results/field.npz)、[收敛表](results/convergence.csv)、[空间剖面](results/profiles.png)与[总强度图](results/total_intensity.png)。
-- 审核记录见[数据审核摘要](results/EXPERIMENT_AUDIT.json)和[独立复算记录](results/audit_recompute.json)。
+- 2026-11-19 的历史审核记录保留当时的彩图哈希，见[数据审核摘要](results/EXPERIMENT_AUDIT.json)和[独立复算记录](results/audit_recompute.json)。

@@ -248,47 +248,52 @@ def summarize(config, solution, intensity, retries):
     }
 
 
-def write_plots(output, solution, intensity):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+def line_plot(path, x, curves, title, xlabel, ylabel, *, start_at_zero=False):
+    """用实线、虚线、点划线和点线区分曲线，适合黑白打印。"""
+    from matplotlib.figure import Figure
 
+    fig = Figure(figsize=(8, 4.8), facecolor="white")
+    ax = fig.subplots()
+    styles = ["-", "--", "-.", ":"]
+    for style, (label, values) in zip(styles, curves):
+        ax.plot(x, values, color="black", linestyle=style, linewidth=1.7, label=label)
+
+    ax.set_title(title, fontsize=15, pad=14)
+    ax.set_xlabel(xlabel, fontsize=14)
+    ax.set_ylabel(ylabel, fontsize=14)
+    ax.set_xlim(x[0], x[-1])
+    if start_at_zero:
+        ax.set_ylim(bottom=0)
+    ax.tick_params(labelsize=11, length=5)
+    ax.ticklabel_format(useOffset=False, axis="y")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    if len(curves) > 1:
+        ax.legend(frameon=False, fontsize=12, handlelength=3.5)
+    fig.tight_layout(pad=1.3)
+    fig.savefig(path, dpi=240)
+
+
+def write_plots(output, solution, intensity):
     z, t = solution.z, solution.t
     power = np.abs(solution.field)**2
-    half_h, half_tau = (z[1] - z[0]) / 2, (t[1] - t[0]) / 2
-    fig, ax = plt.subplots(figsize=(8.0, 4.5))
-    image = ax.imshow(power, aspect="auto", origin="lower", cmap="magma",
-                      vmin=0, interpolation="nearest",
-                      extent=[z[0] - half_h, z[-1] + half_h,
-                              t[0] - half_tau, t[-1] + half_tau])
-    ax.set(xlabel="Position $z$", ylabel="Time $t$", title="Pulse propagation",
-           xlim=(z[0], z[-1]), ylim=(t[0], t[-1]))
-    fig.colorbar(image, ax=ax).set_label(r"$|A(t,z)|^2$")
-    fig.tight_layout()
-    fig.savefig(str(output / "intensity.png"), dpi=180)
-    plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(8.0, 4.5))
-    indices = [int(np.argmin(np.abs(t - t[-1] * fraction)))
-               for fraction in (0, 0.25, 0.5, 1)]
-    for index in sorted(set(indices)):
-        ax.plot(z, power[index], label="$t={:.6g}$".format(t[index]))
-    ax.set(xlabel="Position $z$", ylabel=r"$|A(t,z)|^2$", title="Pulse profiles",
-           xlim=(z[0], z[-1]))
-    ax.grid(alpha=0.2)
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(str(output / "profiles.png"), dpi=180)
-    plt.close(fig)
+    # 固定时间，沿空间方向取一行。
+    times = sorted({int(np.argmin(abs(t - f * t[-1]))) for f in (0, 0.25, 0.5, 1)})
+    profiles = [(f"$t={t[j]:.6g}$", power[j, :]) for j in times]
+    line_plot(output / "profiles.png", z, profiles,
+              "Распределение интенсивности в разные моменты времени",
+              "$z$", "$|A(t,z)|^2$", start_at_zero=True)
 
-    fig, ax = plt.subplots(figsize=(8.0, 4.5))
-    ax.plot(t, intensity, color="#176b85", linewidth=2)
-    ax.set(xlabel="Time $t$", ylabel="Weighted total intensity $M$",
-           title="Weighted total intensity", xlim=(t[0], t[-1]))
-    ax.grid(alpha=0.2)
-    fig.tight_layout()
-    fig.savefig(str(output / "total_intensity.png"), dpi=180)
-    plt.close(fig)
+    # 固定位置，沿时间方向取一列。默认网格取 z = 20, 22, 24。
+    positions = sorted({int(np.argmin(abs(z - f * z[-1]))) for f in (0.5, 0.55, 0.6)})
+    traces = [(f"$z={z[l]:.6g}$", power[:, l]) for l in positions]
+    line_plot(output / "intensity.png", t, traces,
+              "Интенсивность в фиксированных точках",
+              "$t$", "$|A(t,z)|^2$", start_at_zero=True)
+
+    line_plot(output / "total_intensity.png", t, [(None, intensity)],
+              "Изменение интегральной интенсивности", "$t$", "$M(t)$")
 
 
 def write_solution(output, solution, intensity, summary):
