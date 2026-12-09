@@ -6,6 +6,27 @@
 
 ![主算例光强时空图](results/intensity.png)
 
+## 课堂讲解
+
+运行 `python solve.py` 即可生成主算例的三张图。打开 [solve.py](solve.py)，先读 `solve`，遇到 `system.solve(F)` 再看上方的追赶法。配置、绘图和拓展验证集中在 [support.py](support.py)。
+
+题目第 4 页给出 $\varepsilon=2.5,\delta=0.01,\beta=0.25$。本算例另取 $D=1,L_z=40,L_t=10$，空间分 400 段，时间分 500 步。因此 $h=0.1,\tau=0.02$。在 `support.py` 的 `Config` 中可以查看这些取值。
+
+1. **第 1、4 页，初边值。** `y[j, l]` 表示 $A(t_j,z_l)$。每行是一个时刻，`1:-1` 只取内部节点。初始行取 $1/\cosh(z-L_z/2)$，两端按边界条件置零。
+2. **第 2 页，对称差分。** `second_difference` 计算 $By_l=y_{l+1}-2y_l+y_{l-1}$。新旧两层各占一半，$1/h^2$ 已并入 $r$。
+3. **第 3 页，简单迭代。** 旧层 $a$ 固定，初猜 $u=a$。每次用 $u$ 计算右端 $F(u)$，解出 $v$。记 $r=iD\tau/(2\varepsilon h^2)$，$c=i\beta\tau/2$，$g=\beta\delta\tau/(4\varepsilon)$。
+
+$$
+\begin{aligned}
+F_l(u)&=a_l-r_l Ba_l-[c+g_l(|u_l|^2+|a_l|^2)](u_l+a_l),\\
+r_l v_{l-1}+(1-2r_l)v_l+r_l v_{l+1}&=F_l(u).
+\end{aligned}
+$$
+
+4. **追赶法。** 每行只含相邻三个未知数。先消去左下角的系数，再从右向左回代。固定网格上左端矩阵相同，所以消元系数只计算一次。
+5. **第 3、5 页，停止判据。** 所有内部点都满足 $|v_l-u_l|<\xi|u_l|+\eta$ 时，将 $v$ 存入下一层。否则令 $u=v$，继续当前层的迭代。相对容差 $\xi=10^{-11}$，绝对容差 $\eta=10^{-13}$。
+6. **读图。** 光强是 $|y_l^j|^2$，加权总强度为 $M_j=h\sum_l\varepsilon_l|y_l^j|^2$。将原方程乘以共轭场、取实部并积分，零边界下得到 $M'(t)=-2\beta\int_0^{L_z}\delta|A|^4\,dz$。本题 $\delta>0$，所以总强度下降。光强峰值还受脉冲展宽影响。
+
 ## 运行与复核
 
 ```sh
