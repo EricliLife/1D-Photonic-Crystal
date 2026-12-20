@@ -1,0 +1,228 @@
+% !TeX program = xelatex
+% Overleaf 选择 XeLaTeX，main.tex 与 curves.png 放在同一目录。
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage[margin=2.2cm]{geometry}
+\ctexset{
+ section={format=\large\bfseries, name={,}, number=\arabic{section},
+ beforeskip=1.0ex,afterskip=0.6ex},
+ subsection={format=\normalsize\bfseries,beforeskip=1ex,afterskip=0.5ex}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.3}
+\linespread{1.15}
+\raggedbottom
+
+
+
+\begin{document}
+
+
+\begin{center}{\LARGE\bfseries 一维光子晶体中光辐射传播的数值研究}\end{center}
+
+\noindent\textbf{摘要}　本文用两层对称差分、固定点迭代和三对角追赶法求解含非线性吸收的复振幅方程。在题给常介电系数下，至 $t=10$ 时，峰值光强下降约 81.8\%，均方根宽度增至初值的 5.17 倍，加权总强度仅下降 0.574\%。关闭吸收后，终时峰值从 0.1821 变为 0.1832，表明峰值下降主要源于脉冲展宽。解析基准和主算例的复场误差均呈现接近二阶的收敛行为。
+
+\section{模型与初边值条件}
+
+设 $A(t,z)$ 为复振幅，$t$ 为时间，$z$ 为空间坐标。介电系数 $\varepsilon(z)>0$，色散系数 $D$ 为实数，$\beta>0$。实值系数 $\delta(z)$ 描述非线性吸收或增益，正值表示吸收，负值表示增益。在 $0<z<L_z$、$0<t\le L_t$ 内，原题第 1 页的控制方程为
+
+\begin{equation}
+\varepsilon(z)\frac{\partial A}{\partial t}+iD\frac{\partial^2 A}{\partial z^2}
++i\beta\varepsilon(z)A+\beta\delta(z)|A|^2A=0.
+\end{equation}
+
+两端施加齐次狄利克雷条件，内部初值采用原题第 4 页给出的双曲正割剖面。
+
+\begin{equation}
+A(t,0)=A(t,L_z)=0,\qquad A(0,z)=\frac{1}{\cosh(z-L_z/2)}\quad(0<z<L_z).
+\end{equation}
+
+当 $L_z=40$ 时，初始剖面延拓到端点的值约为 $4.12\times10^{-9}$。为使离散初值满足边界条件，首末节点直接置零，其余节点按上式采样。
+
+\subsection{参数与网格}
+
+\begin{table}[htbp]
+\centering
+\caption{主算例参数与离散设置}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\hline
+参数类别 & 参数 & 数值 \\
+\hline
+题给示例 & $\varepsilon,\ \delta,\ \beta$ & 2.5，0.01，0.25 \\
+自选区间与色散 & $L_z,\ L_t,\ D$ & 40，10，1 \\
+空间网格 & 区间数、步长 $h$ & 400，0.1 \\
+时间网格 & 步数、步长 $\tau$ & 500，0.02 \\
+迭代控制 & 相对容差、绝对容差、次数上限 & $10^{-11}$，$10^{-13}$，100 \\
+\hline
+\end{tabular*}
+\end{table}
+
+原题第 4 页给定 $\varepsilon=2.5$、$\delta=0.01$ 和 $\beta=0.25$。为观察脉冲从区间中心向两侧展宽的过程，本文取 $L_z=40$、$L_t=10$、$D=1$。本算例采用均匀介质，结论仅涉及脉冲展宽和吸收，不能据此判断周期性介电结构的带隙。
+
+\clearpage
+\section{对称差分与时间推进}
+
+\subsection{两层差分格式}
+
+令 $z_l=lh$、$t_j=j\tau$，用 $y_l^j$ 近似 $A(t_j,z_l)$。空间分为 $N$ 段，内部节点编号为 $1\le l\le N-1$。记旧层为 $a=y^j$，新层为 $w=y^{j+1}$，并定义
+
+\begin{equation}
+(Bq)_l=q_{l-1}-2q_l+q_{l+1},\quad r_l=\frac{iD\tau}{2\varepsilon_l h^2},\quad c=\frac{i\beta\tau}{2},\quad g_l=\frac{\beta\delta_l\tau}{4\varepsilon_l}.
+\end{equation}
+
+在时间中点近似场值和强度，分别对新旧两层取算术平均。将原题第 2 页的差分式乘以 $\tau$，得到
+
+\begin{equation}
+w_l-a_l+r_l [B(w+a)]_l+\big[c+g_l(|w_l|^2+|a_l|^2)\big](w_l+a_l)=0.
+\end{equation}
+
+对足够光滑的解，时间中心差商和两层平均的误差均为 $O(\tau^2)$，空间中心差分的误差为 $O(h^2)$，故除以 $\tau$ 后的方程截断误差为 $O(\tau^2+h^2)$。
+
+\subsection{固定点迭代}
+
+从 $u^{(0)}=a$ 出发。记 $u=u^{(s)}$、$v=u^{(s+1)}$。按照原题第 3 页，仅时间差分和空间差分使用新迭代值。相位项与非线性项均在 $u$ 处计算。
+
+\begin{equation}
+F_l(u)=a_l-r_l (Ba)_l-\big[c+g_l(|u_l|^2+|a_l|^2)\big](u_l+a_l),
+\end{equation}
+
+\begin{equation}
+r_l v_{l-1}+(1-2r_l)v_l+r_lv_{l+1}=F_l(u),\qquad v_0=v_N=0.
+\end{equation}
+
+若每个内部节点均满足 $|v_l-u_l|<\xi|u_l|+\eta$，则接受 $w=v$。否则令 $u=v$，继续迭代。默认网格的 500 个时间步均用 5 轮达到停止条件。
+
+\subsection{三对角追赶法}
+
+设主对角元为 $d_l=1-2r_l$。取 $\widehat d_1=d_1$、$\widehat F_1=F_1$，从第 2 行开始消元，再由最后一行向前回代。
+
+\begin{equation}
+m_l=\frac{r_l}{\widehat d_{l-1}},\quad \widehat d_l=d_l-m_lr_{l-1},\quad \widehat F_l=F_l-m_l\widehat F_{l-1}.
+\end{equation}
+
+\begin{equation}
+v_{N-1}=\frac{\widehat F_{N-1}}{\widehat d_{N-1}},\qquad v_l=\frac{\widehat F_l-r_lv_{l+1}}{\widehat d_l}\quad(l=N-2,\ldots,1).
+\end{equation}
+
+由于 $r_l$ 为纯虚数，$|d_l|=\sqrt{1+4|r_l|^2}>2|r_l|$，矩阵严格行对角占优。固定网格上可复用消元系数，每轮求解只需 $O(N)$ 次运算。
+
+\clearpage
+\section{强度平衡与解析检验}
+
+\subsection{连续方程的强度变化}
+
+定义局部光强 $I=|A|^2$ 和加权总强度 $M(t)$。将控制方程乘以共轭场 $\overline A$ 并积分。分部积分后，零边界使 $\int A_{zz}\overline A\,dz=-\int|A_z|^2\,dz$ 为实数。取实部时，含 $iD$ 和 $i\beta$ 的两项均消失，因而
+
+\begin{equation}
+M(t)=\int_0^{L_z}\varepsilon(z)|A|^2\,dz,\qquad
+\frac{dM}{dt}=-2\beta\int_0^{L_z}\delta(z)|A|^4\,dz.
+\end{equation}
+
+当 $\delta=0$ 时总强度守恒。正的 $\delta$ 引起吸收，负的 $\delta$ 对应增益。色散可以改变局部光强的分布，同时保持其对总强度变化率的直接贡献为零。
+
+\subsection{差分格式的逐步平衡}
+
+记 $M_j=h\sum_{l=1}^{N-1}\varepsilon_l|y_l^j|^2$。将第 2 节的两层方程乘以 $h\varepsilon_l\overline{(w_l+a_l)}$，对内部节点求和并取实部。利用零边界下二阶差分矩阵的实对称性，得到
+
+\begin{equation}
+M_{j+1}-M_j=-\frac{\beta\tau h}{4}\sum_{l=1}^{N-1}\delta_l(|w_l|^2+|a_l|^2)|w_l+a_l|^2.
+\end{equation}
+
+将左右两端之差的绝对值除以 $M_0$，默认算例的最大相对平衡缺陷为 $5.03\times10^{-16}$。将数值解代回乘过 $\tau$ 的差分式，最大绝对残差为 $6.31\times10^{-16}$。两项指标检验离散方程的求解质量，网格误差另见第 5 节。
+
+\subsection{解析解与观测阶}
+
+三组基准均取常数 $\varepsilon=2.5$、$\beta=0.25$，并设 $L_z=\pi$、$L_t=1.6$、$A_0=\sin(2z)$。线性基准取 $\delta=0$、$D=1$，解析解为 $A=A_0\exp[i(Dk^2/\varepsilon-\beta)t]$，其中 $k=2$。单独检验时间阶时，用离散特征值 $4\sin^2(kh/2)/h^2$ 替换 $k^2$。局部吸收基准取 $D=0$、$\delta=0.7$，解析解为
+
+\begin{equation}
+A(t,z)=\frac{A_0(z)e^{-i\beta t}}{\sqrt{1+2(\beta\delta/\varepsilon)|A_0(z)|^2t}}.
+\end{equation}
+
+空间加密时固定 1024 个时间步，两组时间加密实验均固定 64 个空间区间。以终时复场的相对离散 $L^2$ 误差 $E$ 计算观测阶 $p=\log_2(E_{2s}/E_s)$，其中 $s$ 为所考察的步长。
+
+\begin{table}[htbp]
+\centering
+\caption{解析基准的相对误差与观测阶}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+加密实验 & 最粗误差 & 最细误差 & 观测阶范围 \\
+\hline
+线性空间，20 至 160 段 & $2.099\times10^{-2}$ & $3.298\times10^{-4}$ & 1.9963–1.9985 \\
+线性时间，10 至 80 步 & $8.316\times10^{-3}$ & $1.308\times10^{-4}$ & 1.9925–1.9995 \\
+非线性时间，10 至 80 步 & $5.324\times10^{-5}$ & $8.320\times10^{-7}$ & 1.9998–2.0000 \\
+\hline
+\end{tabular*}
+\end{table}
+
+\clearpage
+\section{主算例的传播特征}
+
+主算例包含 501 个时间层，每层有 401 个空间节点。初始峰值位于区间中心 $z=20$。图~\ref{fig:profiles} 展示光强的空间分布、三个位置的时间变化及全区间的加权总强度。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{curves.png}
+\caption{空间剖面 (a)、定点光强 (b)、加权总强度局部放大 (c) 与吸收系数对照 (d)}
+\label{fig:profiles}
+\end{figure}
+
+\subsection{中心光强与脉冲宽度}
+
+图~\ref{fig:profiles}(a)、(b) 显示，$z=20$ 处的光强持续下降，$z=22$ 处的光强先升后降，在 $t=3.50$ 达到约 0.2491。记 $I_l=|A(t,z_l)|^2$，光强加权中心为 $\bar z=\sum_l z_l I_l/\sum_l I_l$，均方根宽度为
+
+\begin{equation}
+\sigma(t)=\left[\frac{\sum_l(z_l-\bar z)^2 I_l}{\sum_l I_l}\right]^{1/2}.
+\end{equation}
+
+主算例的均方根宽度从 0.9069 增至 4.6842，约为初值的 5.17 倍。同期峰值从 1 降至 0.1821，表明中心附近的光强向两侧扩展。
+
+\subsection{吸收、守恒与增益}
+
+在同一 $400\times500$ 网格上只改变 $\delta$。图~\ref{fig:profiles}(d) 中，实线、虚线和点划线依次对应 $\delta=0.01$、$0$、$-0.01$，终时 $M(10)$ 分别为 4.971316、5.000000、5.029037，与式 (9) 一致。图~\ref{fig:profiles}(c) 放大了纵轴，主算例的实际总强度损失为 0.574\%。
+关闭吸收后，总强度保持为 5，峰值仍从 1 降至 0.1832。与有吸收时的终时峰值 0.1821 相比，两者仅相差约 0.0012（按未舍入数值计算）。
+\clearpage
+\section{主算例的网格误差与结论}
+
+\subsection{独立参考解与加密实验}
+
+针对表 1 的常系数算例，另用正弦谱方法和 Strang 对称分裂计算参考解。对空间网格值作奇延拓，以快速傅里叶变换实现满足零边界的正弦模态传播。令 $\gamma=\beta\delta/\varepsilon$，每步依次进行半步吸收、整步线性传播和半步吸收。两种子步的演化为
+
+\begin{equation}
+\mathcal{N}_s(A)=\frac{A}{\sqrt{1+2\gamma s|A|^2}},\qquad
+\widehat A_m(s)=\widehat A_m(0)e^{i[D(m\pi/L_z)^2/\varepsilon-\beta]s}.
+\end{equation}
+
+$s$ 为子步时长，$m$ 为正弦模态编号。参考网格采用 1600 段、4000 步。与 800 段、2000 步的谱解相比，终时复场在共有节点上的相对差为 $8.35\times10^{-10}$。这一数值反映两组谱解的一致性，参考解仍为数值近似。
+
+将各差分解和参考解限制到默认网格的 401 个节点上，计算终时复场的相对误差。总强度和峰值均在各自原网格上计算，峰值取所有节点光强的最大值。
+
+\begin{equation}
+E=\frac{\|y(T)-A_{\mathrm{ref}}(T)\|_2}{\|A_{\mathrm{ref}}(T)\|_2},\qquad T=10.
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\caption{主算例在终时刻的网格加密结果}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+空间段数 × 时间步数 & 终时总强度 & 终时峰值 & 复场相对误差 \\
+\hline
+400 × 500 & 4.97131621 & 0.18205443 & 0.9897\% \\
+800 × 1000 & 4.97133151 & 0.18147013 & 0.2537\% \\
+1600 × 2000 & 4.97133533 & 0.18150528 & 0.0636\% \\
+3200 × 4000 & 4.97133628 & 0.18153072 & 0.0159\% \\
+谱方法参考解 & 4.97133660 & 0.18154185 & — \\
+\hline
+\end{tabular*}
+\end{table}
+
+\subsection{结论}
+
+空间与时间步长同时减半后，终时复场相对误差依次缩小约 3.90、3.99 和 4.00 倍，观测阶接近 2。峰值随网格加密先降后升，默认网格得到 0.1821，谱方法参考值为 0.1815。
+
+在本算例中，关闭吸收后峰值仍显著下降。结合宽度增至初值的 5.17 倍、加权总强度仅损失 0.574\% 的结果，可见峰值下降主要来自脉冲展宽。
+
+\subsection*{资料与计算复现}
+
+模型与算法依据《2025 年第 2 题》课件第 1–5 页。项目的 \texttt{solve.py} 生成主算例，\texttt{results/field.npz} 保存复场。修订版附 \texttt{plot\_curves.py} 重绘图 1，\texttt{verify\_report.py} 复算表 2、表 3 和对照实验，结果见 \texttt{verification.json}。
+\end{document}
